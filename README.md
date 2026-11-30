@@ -1,34 +1,34 @@
-# NAML — Riproduzione del metodo Deep BSDE
+# NAML — Reproducing the Deep BSDE Method
 
-Progetto di riproduzione del paper di Han, Jentzen ed E, *"Solving High-Dimensional Partial Differential Equations Using Deep Learning"* (PNAS 2018), incluso nel repository come [`paper.pdf`](paper.pdf).
+A reproduction of Han, Jentzen and E, *"Solving High-Dimensional Partial Differential Equations Using Deep Learning"* (PNAS 2018), included in the repository as [`paper.pdf`](paper.pdf).
 
-L'obiettivo è implementare da zero il metodo deep BSDE e riprodurre i risultati del paper:
+The goal is to implement the deep BSDE method from scratch and reproduce the paper's results:
 
-- equazione HJB in dimensione 100 (Fig. 2)
-- equazione di Allen–Cahn (Fig. 3)
-- Black–Scholes non lineare con rischio di default (Fig. 1)
-- studio sul numero di layer nascosti (Tabella 1)
+- 100-dimensional HJB equation (Fig. 2)
+- Allen–Cahn equation (Fig. 3)
+- nonlinear Black–Scholes with default risk (Fig. 1)
+- hidden-layer ablation (Table 1)
 
-## Stato attuale
+## Current status
 
-Il progetto è nella fase iniziale (basi di calcolo stocastico). Per ora c'è:
+The project is at an early stage (stochastic calculus basics). So far it contains:
 
-- `examples/brownian_motion.py`: simula M = 1000 traiettorie di un moto browniano su [0, 1] con N = 100 passi (incrementi ΔW ~ N(0, Δt)), stampa media e varianza di W_T (attese ≈ 0 e ≈ 1) e disegna le prime 5 traiettorie.
+- `examples/brownian_motion.py`: simulates M = 1000 Brownian motion paths on [0, 1] with N = 100 steps (increments ΔW ~ N(0, Δt)), prints the mean and variance of W_T (expected ≈ 0 and ≈ 1), and plots the first 5 paths.
 
-Il piano di lavoro completo, con i valori di riferimento da raggiungere a ogni passo, è in [`PLAN.md`](PLAN.md).
+The full work plan, with the reference values to hit at each step, is in [`PLAN.md`](PLAN.md).
 
-## Struttura
+## Layout
 
 ```
 .
-├── paper.pdf                  # paper originale
-├── PLAN.md                    # piano di lavoro e target numerici
-├── requirements.txt           # dipendenze Python
+├── paper.pdf                  # original paper
+├── PLAN.md                    # work plan and numerical targets
+├── requirements.txt           # Python dependencies
 └── examples/
-    └── brownian_motion.py     # simulazione del moto browniano
+    └── brownian_motion.py     # Brownian motion simulation
 ```
 
-## Installazione ed esecuzione
+## Setup and usage
 
 ```bash
 python3 -m venv .venv
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 python examples/brownian_motion.py
 ```
 
-## Riferimenti
+## References
 
 - J. Han, A. Jentzen, W. E, *Solving high-dimensional partial differential equations using deep learning*, PNAS 115(34), 2018.
-- Codice originale degli autori: <https://github.com/frankhan91/DeepBSDE>
+- Authors' original code: <https://github.com/frankhan91/DeepBSDE>
