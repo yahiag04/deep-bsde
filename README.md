@@ -4,28 +4,42 @@ A reproduction of Han, Jentzen and E, *"Solving High-Dimensional Partial Differe
 
 The goal is to implement the deep BSDE method from scratch and reproduce the paper's results:
 
+- 100-dimensional nonlinear Black–Scholes with default risk (Fig. 1)
 - 100-dimensional HJB equation (Fig. 2)
-- Allen–Cahn equation (Fig. 3)
-- nonlinear Black–Scholes with default risk (Fig. 1)
-- hidden-layer ablation (Table 1)
+- 100-dimensional Allen–Cahn equation (Fig. 3)
+- Hidden-layer ablation on reaction–diffusion PDE (Table 1)
 
-## Current status
-
-The project is at an early stage (stochastic calculus basics). So far it contains:
-
-- `examples/brownian_motion.py`: simulates M = 1000 Brownian motion paths on [0, 1] with N = 100 steps (increments ΔW ~ N(0, Δt)), prints the mean and variance of W_T (expected ≈ 0 and ≈ 1), and plots the first 5 paths.
-
-The full work plan, with the reference values to hit at each step, is in [`PLAN.md`](PLAN.md).
+The full work plan, with reference values and implementation order, is in [`PLAN.md`](PLAN.md).
 
 ## Layout
 
-```
+```text
 .
-├── paper.pdf                  # original paper
-├── PLAN.md                    # work plan and numerical targets
-├── requirements.txt           # Python dependencies
-└── examples/
-    └── brownian_motion.py     # Brownian motion simulation
+├── paper.pdf                          # original paper
+├── PLAN.md                            # work plan and numerical targets
+├── pyproject.toml                     # package metadata (`deep_bsde`)
+├── requirements.txt                   # Python dependencies
+├── basics/                            # Step 0 stochastic calculus warmups
+│   ├── brownian_motion.py             # Brownian motion paths and terminal stats
+│   └── sde.py                         # Euler–Maruyama SDE + sub-network test
+├── src/
+│   └── deep_bsde/                     # core reusable library
+│       ├── __init__.py
+│       ├── nets.py                    # SubNetwork (p. 11) & ResidualSubNetwork (Table 1)
+│       ├── solver.py                  # DeepBSDESolver & training loop (Eq. 4-8, Fig. 4)
+│       └── pdes/                      # one module per PDE: (mu, sigma, f, g, config)
+│           ├── __init__.py
+│           ├── base.py                # SemilinearPDE interface (Eq. 1)
+│           ├── heat.py                # Step 2 smoke test
+│           ├── black_scholes.py       # Eq. (9)-(11), Fig. 1
+│           ├── hjb.py                 # Eq. (12)-(14), Fig. 2
+│           ├── allen_cahn.py          # Eq. (15), Fig. 3
+│           └── reaction_diffusion.py  # Eq. (19)-(20), Table 1
+├── experiments/                       # scripts to run baselines, benchmarks & plots
+│   ├── mc_baselines.py                # Step 1: Monte Carlo baselines
+│   ├── run_pde.py                     # Steps 2-5: 5-seed runs & convergence plots
+│   └── run_ablation.py                # Step 6: Table 1 hidden-layer ablation
+└── results/                           # saved metrics and figures (gitignored)
 ```
 
 ## Setup and usage
@@ -34,8 +48,14 @@ The full work plan, with the reference values to hit at each step, is in [`PLAN.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e . --no-build-isolation
+```
 
-python examples/brownian_motion.py
+Run warmup scripts:
+
+```bash
+python basics/brownian_motion.py
+python basics/sde.py
 ```
 
 ## References

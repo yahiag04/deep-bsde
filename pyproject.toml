@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-bsde"
+version = "0.1.0"
+description = "Reproduction of Han, Jentzen, and E (2018) Deep BSDE method"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "matplotlib",
+    "torch",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
