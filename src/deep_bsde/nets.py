@@ -21,18 +21,27 @@ class SubNetwork(nn.Module):
 
     def __init__(self, input_size: int, hidden_size: int, output_size: int) -> None:
         super().__init__()
+        self.bn_in = nn.BatchNorm1d(input_size)
         self.fc1 = nn.Linear(input_size, hidden_size)
+        self.bn1 = nn.BatchNorm1d(hidden_size)
         self.relu = nn.ReLU()
         self.fc2 = nn.Linear(hidden_size, hidden_size)
+        self.bn2 = nn.BatchNorm1d(hidden_size)
         self.output = nn.Linear(hidden_size, output_size)
+        self.bn3 = nn.BatchNorm1d(output_size)
         # TODO: Add BatchNorm1d layers right after linear layers (paper p. 11).
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.bn_in(x)
         x = self.fc1(x)
+        x = self.bn1(x)
         x = self.relu(x)
         x = self.fc2(x)
+        x = self.bn2(x)
         x = self.relu(x)
-        return self.output(x)
+        x = self.output(x)
+        x = self.bn3(x)
+        return x
 
 
 class ResidualSubNetwork(nn.Module):
