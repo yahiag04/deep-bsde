@@ -11,6 +11,7 @@ Parameters from paper (p. 7) & PLAN.md Step 3:
 from dataclasses import dataclass
 
 import torch
+import math
 
 from deep_bsde.pdes.base import SemilinearPDE
 
@@ -25,16 +26,17 @@ class HJBPDE(SemilinearPDE):
     lam: float = 1.0
 
     def xi(self) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return zeros of shape (d,).")
+        return torch.zeros(self.d)
+    
 
     def mu(self, t: float, x: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Identify mu from Eq. (1) and Eq. (13).")
+        return torch.zeros_like(x)
 
     def sigma_dw(self, t: float, x: torch.Tensor, dw: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Identify sigma from Eq. (1) and Eq. (13).")
+        return math.sqrt(2)*dw
 
     def f(self, t: float, x: torch.Tensor, y: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Express -lam * ||grad u||^2 in terms of z = sigma^T grad u.")
+        return (-self.lam / 2) * torch.sum(z**2, dim=1)
 
     def g(self, x: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return ln((1 + ||x||^2) / 2).")
+        return torch.log((1+torch.sum(x**2, dim=1)) / 2)
