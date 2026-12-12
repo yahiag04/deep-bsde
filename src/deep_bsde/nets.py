@@ -13,10 +13,8 @@ class SubNetwork(nn.Module):
 
     Paper specification (p. 11):
         - 4 layers: d -> (d + 10) -> (d + 10) -> d
-        - Batch normalization right after each linear transformation and before ReLU.
-
-    Note: Preserved from your initial `tools/model.py`; BatchNorm layers still
-    need to be added to match the paper.
+        - Batch normalization right after each linear transformation and before ReLU
+          (no BatchNorm or ReLU after the final linear output layer).
     """
 
     def __init__(self, input_size: int, hidden_size: int, output_size: int) -> None:
@@ -28,8 +26,6 @@ class SubNetwork(nn.Module):
         self.fc2 = nn.Linear(hidden_size, hidden_size)
         self.bn2 = nn.BatchNorm1d(hidden_size)
         self.output = nn.Linear(hidden_size, output_size)
-        self.bn3 = nn.BatchNorm1d(output_size)
-        # TODO: Add BatchNorm1d layers right after linear layers (paper p. 11).
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.bn_in(x)
@@ -39,9 +35,7 @@ class SubNetwork(nn.Module):
         x = self.fc2(x)
         x = self.bn2(x)
         x = self.relu(x)
-        x = self.output(x)
-        x = self.bn3(x)
-        return x
+        return self.output(x)
 
 
 class ResidualSubNetwork(nn.Module):

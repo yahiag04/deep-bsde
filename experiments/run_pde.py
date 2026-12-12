@@ -8,6 +8,8 @@ Examples:
 """
 
 import argparse
+from dataclasses import asdict
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -85,6 +87,35 @@ def save_convergence_plot(
     return out_path
 
 
+def save_metrics(
+    pde_name: str,
+    config: SolverConfig,
+    histories: list[dict[str, list[float]]],
+    ref_value: float | None,
+) -> Path:
+    """Save per-seed training curves and aggregate summary to results/<pde>_metrics.json."""
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    final_u0 = np.array([h["u0"][-1] for h in histories])
+    final_rel = np.array([h["rel_error"][-1] for h in histories])
+
+    payload = {
+        "pde": pde_name,
+        "num_seeds": len(histories),
+        "config": asdict(config),
+        "ref_value": ref_value,
+        "summary": {
+            "u0_mean": float(final_u0.mean()),
+            "u0_std": float(final_u0.std()),
+            "rel_error_mean": float(final_rel.mean()),
+            "rel_error_std": float(final_rel.std()),
+        },
+        "histories": histories,
+    }
+    out_path = RESULTS_DIR / f"{pde_name}_metrics.json"
+    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return out_path
+
+
 def run_multi_seed(pde_name: str, num_seeds: int = 5) -> None:
     """Run DeepBSDESolver for `num_seeds` seeds and save metrics & convergence plots."""
     pde, config, ref_value, init_u0 = build_pde(pde_name)
@@ -112,6 +143,8 @@ def run_multi_seed(pde_name: str, num_seeds: int = 5) -> None:
         f"rel_err = {final_rel.mean() * 100:.3f}% +/- {final_rel.std() * 100:.3f}%"
     )
 
+    metrics_path = save_metrics(pde_name, config, histories, ref_value)
+    print(f"Saved metrics to {metrics_path}")
     out_path = save_convergence_plot(pde_name, histories, ref_value)
     print(f"Saved plot to {out_path}")
 
