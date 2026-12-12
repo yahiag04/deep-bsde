@@ -1,7 +1,8 @@
 """Smoke-test PDE: d-dimensional heat equation (PLAN.md Step 2).
 
 mu = 0, sigma = sqrt(2) * I, f = 0.
-Exact solution at t = 0: u(0, xi) = E[g(xi + sqrt(2) * W_T)].
+With g(x) = mean(x_i^2), exact solution at t = 0, xi = 0 is:
+    u(0, 0) = E[mean((sqrt(2) * W_T)^2)] = 2 * T.
 """
 
 from dataclasses import dataclass
@@ -20,16 +21,16 @@ class HeatPDE(SemilinearPDE):
     N: int = 20
 
     def xi(self) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return initial state xi.")
+        return torch.zeros(self.d, dtype=torch.float32)
 
     def mu(self, t: float, x: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return zero drift.")
+        return torch.zeros_like(x)
 
     def sigma_dw(self, t: float, x: torch.Tensor, dw: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return sqrt(2) * dw.")
+        return (2.0 ** 0.5) * dw
 
     def f(self, t: float, x: torch.Tensor, y: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Return zero generator.")
+        return torch.zeros_like(y)
 
     def g(self, x: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO: Choose a test terminal condition g(x).")
+        return torch.mean(x ** 2, dim=1)
