@@ -35,8 +35,6 @@ class DeepBSDESolver(nn.Module):
         self.theta_u0 = nn.Parameter(torch.tensor(init_u0, dtype=torch.float32))
         self.theta_grad_u0 = nn.Parameter(torch.zeros(pde.d, dtype=torch.float32))
 
-        # TODO: Initialize trainable parameters theta_u0 (scalar) and theta_grad_u0 (d-vector).
-        # Note (PLAN.md): initialize theta_u0 near the expected scale when needed (e.g., Black-Scholes).
 
     def sample_paths(self, batch_size: int) -> tuple[torch.Tensor, torch.Tensor]:
         """Simulate paths X_{t_n} (Eq. 4) and Brownian increments dW_n (Eq. 6).
